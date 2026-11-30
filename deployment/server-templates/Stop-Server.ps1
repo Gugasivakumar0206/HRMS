@@ -1,0 +1,4 @@
+$ErrorActionPreference='Stop';$root=$PSScriptRoot;$settings=Get-Content -LiteralPath (Join-Path $root 'private\server.json') -Raw|ConvertFrom-Json;$node=Join-Path $root 'runtime\node\node.exe'
+foreach($port in @($settings.app_port,$settings.receiver_port)){foreach($listener in @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)){$p=Get-CimInstance Win32_Process -Filter ("ProcessId="+$listener.OwningProcess);if($p.ExecutablePath -ne $node){throw 'Refusing to stop another installation.'};Stop-Process -Id $p.ProcessId}}
+$admin=Join-Path $root 'private\mysql-admin.cnf';if(Test-Path -LiteralPath $admin){& (Join-Path $root 'runtime\mysql\bin\mysqladmin.exe') "--defaults-extra-file=$admin" shutdown;if($LASTEXITCODE -ne 0){throw 'MySQL graceful shutdown failed. No force kill performed.'}}
+Write-Output 'Stopped this package only; old HRMS and source services untouched.'

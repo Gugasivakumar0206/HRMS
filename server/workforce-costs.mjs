@@ -1,0 +1,19 @@
+import {validDay} from './validation.mjs';
+import {problem} from './store.mjs';
+import {dashboardSummary} from './dashboard-tools.mjs';
+import {calendarFor,employeeBasis} from './payroll-calendar.mjs';
+import {onRoll,inService} from './workforce-tools.mjs';
+const paid=new Set(['Present','Late','OD','OnDuty','Duty','CL','SL','EL','Comp-off','Weekly Off','Week Off','Holiday']);
+export function workforceCosts({people,raw,attendance,rates,masters,records,from,to}){
+ if(!validDay(from)||!validDay(to)||to<from||(Date.parse(to)-Date.parse(from))/86400000>366)problem(422,'Choose up to 367 valid days.');const items=[];
+ for(let at=Date.parse(from);at<=Date.parse(to);at+=86400000){const date=new Date(at).toISOString().slice(0,10),summary=dashboardSummary(people,raw,attendance,date),month=date.slice(0,7),calendar=calendarFor(masters,month);let wages=0,priced=0,unpriced=0;
+ for(const p of people.filter(p=>onRoll(p)&&inService(p,date))){const rows=attendance.filter(a=>Number(a.emp_id)===Number(p.id)&&a.att_date===date);if(rows.length!==1)continue;const credit=rows[0].status==='Half Day'?0.5:paid.has(rows[0].status)?1:0;if(!credit)continue;const rate=rates.filter(r=>r.month===month&&Number(r.employee_id)===Number(p.id)).sort((a,b)=>Number(b.id)-Number(a.id))[0],basis=rate?.wage_basis,denominator=employeeBasis(p,calendar,month).working_days;if(!rate||!Number.isFinite(Number(rate.rate))||Number(rate.rate)<=0||!['Daily','Monthly'].includes(basis)||basis==='Monthly'&&!denominator){unpriced++;continue;}wages+=Number(rate.rate)*credit/(basis==='Daily'?1:denominator);priced++;}
+ let expenses=0;for(const r of records.filter(r=>r.area==='admin'&&r.status==='Approved'&&['expenses','milk','courier','travel','fuel','maintenance','hospitality','safety','edp'].includes(r.module))){const p=typeof r.payload==='string'?JSON.parse(r.payload):r.payload;if(p.event_date===date&&!(r.module==='fuel'&&p.movement==='Issue'))expenses+=Number(p.amount||0);}
+ items.push({date,employees:summary.employees,present:summary.present,absent:summary.absent,awaiting:summary.unprocessed,other:summary.other,review:summary.review,punched:summary.punched,approved_wage_estimate:priced||unpriced?Math.round(wages*100)/100:null,priced_employee_days:priced,unpriced_employee_days:unpriced,approved_expense_bills:Math.round(expenses*100)/100});}
+ return {from,to,items,totals:items.reduce((s,r)=>{for(const k of ['present','absent','awaiting','priced_employee_days','unpriced_employee_days','approved_expense_bills'])s[k]=(s[k]||0)+r[k];s.approved_wage_estimate+=r.approved_wage_estimate||0;return s;},{approved_wage_estimate:0}),note:'Wage estimate uses approved attendance and confirmed monthly/daily rates. It excludes unrecorded salary, OT, employer costs and deductions; it is not final net payroll. Attendance/shift changes need approval. Period totals are employee-days, not distinct headcount.'};
+}
+export function installWorkforceCosts(app,{context}){
+ async function report(w,req){await w.permit('hr','onboarding');return workforceCosts({people:await w.all('employees'),raw:await w.all('raw_punches'),attendance:await w.all('attendance'),rates:await w.all('payroll_rate_inputs'),masters:await w.all('admin_masters'),records:await w.all('module_records'),from:String(req.query.from||''),to:String(req.query.to||'')});}
+ app.get('/api/workforce-costs',async(req,res)=>res.json(await report(await context(req),req)));
+ app.get('/api/management/workforce-costs',async(req,res)=>{if(!['Developer','SuperAdmin'].includes(req.user.role))problem(403,'Management access required.');const w=await context(req),units=[];for(const u of await w.all('workspaces','_registry')){if(req.query.unit&&req.query.unit!==u.workspace_key)continue;const original=w.scope;w.scope=u.workspace_key;try{units.push({unit:u.workspace_key,name:u.display_name,...await report(w,req)});}finally{w.scope=original;}}res.json({units});});
+}

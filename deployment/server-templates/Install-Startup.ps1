@@ -1,0 +1,12 @@
+param([switch]$Unattended)
+$ErrorActionPreference='Stop';$root=$PSScriptRoot;$identity=[Security.Principal.WindowsIdentity]::GetCurrent().Name;$credential=$null
+if($Unattended){$credential=Get-Credential -UserName $identity -Message 'Account for this new app and all-unit read-only bridge';if(-not $credential){throw 'Task identity required.'};$identity=$credential.UserName}
+$executable=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe';$names=@('AksharaReact-Server-Review','AksharaReact-AllUnit-ReadOnly')
+foreach($name in $names){if(Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue){throw 'New-package task name already exists. Review it rather than overwrite.'}}
+$settings=New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew
+$start=New-ScheduledTaskAction -Execute $executable -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "'+(Join-Path $root 'Start-Server.ps1')+'"') -WorkingDirectory $root
+$collect=New-ScheduledTaskAction -Execute $executable -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "'+(Join-Path $root 'Run-Unit-Collector.ps1')+'"') -WorkingDirectory $root
+$startTrigger=if($Unattended){New-ScheduledTaskTrigger -AtStartup}else{New-ScheduledTaskTrigger -AtLogOn -User $identity}
+$collectorTrigger=New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5)
+if($Unattended){Register-ScheduledTask -TaskName $names[0] -Action $start -Trigger $startTrigger -Settings $settings -User $identity -Password $credential.GetNetworkCredential().Password -RunLevel Limited|Out-Null;Register-ScheduledTask -TaskName $names[1] -Action $collect -Trigger $collectorTrigger -Settings $settings -User $identity -Password $credential.GetNetworkCredential().Password -RunLevel Limited|Out-Null}else{$principal=New-ScheduledTaskPrincipal -UserId $identity -LogonType Interactive -RunLevel Limited;Register-ScheduledTask -TaskName $names[0] -Action $start -Trigger $startTrigger -Settings $settings -Principal $principal|Out-Null;Register-ScheduledTask -TaskName $names[1] -Action $collect -Trigger $collectorTrigger -Settings $settings -Principal $principal|Out-Null}
+Write-Output 'New startup and five-minute all-unit tasks registered. Existing jobs were not edited. Configure/test ASSM remote SQL separately before scheduling it.'

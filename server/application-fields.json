@@ -1,0 +1,109 @@
+{
+  "Physical measurements": {
+    "height_cm": "Height (cm)",
+    "weight_kg": "Weight (kg)"
+  },
+  "Personal & family": {
+    "father_name": "Father / guardian name",
+    "mother_name": "Mother name",
+    "marital_status": "Marital status",
+    "spouse_name": "Spouse name",
+    "nationality": "Nationality",
+    "native_place": "Native place",
+    "family_details": "Family members / relationship / dependent details"
+  },
+  "Education & work": {
+    "qualifications": "Qualification, institution, subject and year",
+    "experience": "Previous employer, role, dates and experience",
+    "languages": "Languages and speaking / reading / writing ability",
+    "computer_skills": "Computer skills",
+    "references": "Reference name, relationship and contact"
+  },
+  "Application review": {
+    "medical_notes": "Work-related medical / fitness notes (only necessary information)",
+    "declaration": "Applicant declaration / acknowledgement",
+    "hr_remarks": "HR verification remarks"
+  },
+  "Previous employment": {
+    "previous_emp_no": "Previous employee number",
+    "exp_years": "Previous experience (years)",
+    "co_doj": "Company joining date",
+    "co_exp_yrs": "Company experience (years)",
+    "last_gratuity_date": "Last gratuity date"
+  },
+  "Organisation details": {
+    "mother_tongue": "Mother tongue",
+    "relation_name": "Father / spouse / guardian name",
+    "relation_type": "Relationship",
+    "skill_type": "Skill type",
+    "grade": "Grade",
+    "salary_branch": "Salary branch",
+    "zone_division": "Zone / division",
+    "line_subsection": "Line / subsection",
+    "function_name": "Function"
+  },
+  "Identity & eligibility declarations": {
+    "aadhaar_no": "Aadhaar number",
+    "driving_license": "Driving licence",
+    "pan_no": "PAN",
+    "passport_no": "Passport",
+    "voter_id": "Voter ID",
+    "ration_card": "Ration card",
+    "religion": "Religion (optional)",
+    "caste": "Caste (optional)",
+    "community": "Community (optional)",
+    "physically_challenged": "Disability declaration (optional)",
+    "physically_challenged_details": "Accommodation needs (optional)"
+  },
+  "Current address details": {
+    "current_po": "Post office",
+    "current_taluk": "Taluk",
+    "current_landmark": "Landmark",
+    "current_city": "City",
+    "current_district": "District",
+    "current_state": "State",
+    "current_pincode": "PIN code",
+    "whatsapp_no": "WhatsApp number"
+  },
+  "Permanent address details": {
+    "perm_po": "Permanent post office",
+    "perm_taluk": "Permanent taluk",
+    "perm_landmark": "Permanent landmark",
+    "perm_city": "Permanent city",
+    "perm_district": "Permanent district",
+    "perm_pincode": "Permanent PIN code"
+  },
+  "Transport & welfare declarations": {
+    "hosteler": "Hostel required",
+    "local_hostel": "Local hostel",
+    "bus_route": "Bus route",
+    "bus_stage": "Bus stage",
+    "referral_type": "Referral type",
+    "referral_by": "Referred by",
+    "allocated_for_emp_id": "Allocation reference employee"
+  },
+  "HR policy review — not active payroll settings": {
+    "is_on_roll": "On-roll declaration",
+    "is_confirmed": "Confirmation declaration",
+    "is_unlocked": "Legacy unlock declaration (does not grant login access)",
+    "ot_hourly_rate": "Requested OT rate",
+    "weekoff": "Requested weekly off",
+    "ot_eligible": "OT eligibility review",
+    "comp_off": "Comp-off review",
+    "late_deduction": "Late deduction review",
+    "late_grace_mns": "Requested late grace minutes",
+    "early_grace_mns": "Requested early-out grace minutes",
+    "attendance_type": "Attendance type review",
+    "prod_incentive": "Production incentive review",
+    "att_inc": "Attendance incentive review",
+    "lwf_eligible": "LWF eligibility review",
+    "special_incentive": "Special incentive review",
+    "canteen_ded": "Canteen deduction review"
+  },
+  "Leaving details — HR review": {
+    "date_of_inform": "Notice received date",
+    "notice_days": "Notice days",
+    "date_left_indicated": "Proposed leaving date",
+    "remarks_left": "Leaving remarks (does not change employee status)"
+  }
+}

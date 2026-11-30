@@ -1,0 +1,4 @@
+import React from 'react';
+import {Alert,Button,Table,Tag} from 'antd';
+import {useData,query} from './client';
+export function PolicyLibrary({workspace}){const state=useData('/policy-library?'+query(workspace));return <section className="panel"><h2>Published policies</h2><p>Approved unit policies and group policies published by SuperAdmin. Each document retains its version and effective date.</p>{state.error&&<Alert type="error" message={state.error}/>}<Table rowKey="id" dataSource={state.data||[]} pagination={{pageSize:10}} columns={[{title:'Policy',dataIndex:'title'},{title:'Version',dataIndex:'version'},{title:'Effective date',dataIndex:'effective_date'},{title:'Scope',render:(_,r)=><Tag>{r.shared?'Group':'Unit'}</Tag>},{title:'Document',render:(_,r)=><Button href={'/api/policy-library/'+r.id+'/document?'+query(workspace)}>Download policy</Button>}]}/></section>;}

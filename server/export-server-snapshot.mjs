@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {spawn} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {pool,database,connectionOptions} from './db.mjs';
+const folder=path.resolve(process.argv[2]);await fs.mkdir(folder,{recursive:true});const client=path.join(folder,'dump-client.cnf'),dump=path.join(folder,'snapshot.sql');
+try{const [routines]=await pool.query('SELECT ROUTINE_NAME FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA=?',[database]),[events]=await pool.query('SELECT EVENT_NAME FROM information_schema.EVENTS WHERE EVENT_SCHEMA=?',[database]);if(routines.length||events.length)throw Error('Stored routines/events need an expanded backup plan');
+ await fs.writeFile(client,'[client]\nhost='+connectionOptions.host+'\nport='+connectionOptions.port+'\nuser='+connectionOptions.user+'\npassword='+connectionOptions.password+'\n');
+ const args=['--defaults-extra-file='+client,'--single-transaction','--skip-lock-tables','--no-tablespaces','--set-gtid-purged=OFF','--hex-blob','--default-character-set=utf8mb4','--result-file='+dump,database];await new Promise((resolve,reject)=>{const p=spawn('D:/Akshara-HRMS-Local/mysql-8.4.13-winx64/bin/mysqldump.exe',args,{windowsHide:true,stdio:['ignore','ignore','pipe']});let error='';p.stderr.on('data',d=>error+=d);p.on('error',reject);p.on('exit',code=>code===0?resolve():reject(Error('MySQL snapshot failed: '+error)));});
+ const [names]=await pool.query('SELECT TABLE_NAME name FROM information_schema.TABLES WHERE TABLE_SCHEMA=? ORDER BY TABLE_NAME',[database]),tables=[];for(const t of names){const [r]=await pool.query('SELECT COUNT(*) n FROM `'+t.name+'`');tables.push({name:t.name,count:Number(r[0].n)});}const hash=createHash('sha256').update(await fs.readFile(dump)).digest('hex');await fs.writeFile(path.join(folder,'snapshot-manifest.json'),JSON.stringify({exported_at:new Date().toISOString(),source_database:database,sha256:hash,tables},null,2));console.log(JSON.stringify({snapshot_saved:true,tables:tables.length,source_records:tables.find(t=>t.name==='source_rows')?.count,operational_rows:tables.find(t=>t.name==='app_rows')?.count,bytes:(await fs.stat(dump)).size}));
+}finally{await fs.unlink(client).catch(()=>{});await pool.end();}

@@ -1,0 +1,6 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {candidateInput,evaluationInput} from './interviews.mjs';
+import {payslipHtml} from './payroll-documents.mjs';
+test('candidate contact and complete rejection evaluation are validated',()=>{assert.throws(()=>candidateInput({candidate_name:'A',phone:'bad',designation:'Officer'}),/phone/);assert.throws(()=>evaluationInput({outcome:'Rejected',knowledge:1,experience:1,communication:1,suitability:1}),/reason/);assert.throws(()=>evaluationInput({outcome:'Recommended',remarks:'Checked',knowledge:6,experience:1,communication:1,suitability:1}),/score/);assert.equal(evaluationInput({outcome:'Rejected',remarks:'Required skill missing',knowledge:1,experience:2,communication:3,suitability:2}).outcome,'Rejected');});
+test('approved slip preserves earned pay, additions, deductions, rounding and escaped names',()=>{const html=payslipHtml({month:'2026-11',working_days:30},[{employee_code:'S1',name:'<script>',monthly_gross:30000,paid_days:29.5,earned:29500,extra:100.75,deductions:100,net:29500,deduction_lines:[{type:'Advance recovery',amount:100}]}],'HO');assert.match(html,/30,000.00/);assert.match(html,/29,500.00/);assert.match(html,/100.75/);assert.match(html,/-0.75/);assert.match(html,/&lt;script&gt;/);assert.ok(!html.includes('<script>'));});

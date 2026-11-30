@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {employeeAttendance} from './employee-services.mjs';
+const employee={id:1,full_name:'Own employee',emp_code:'S1',status:'Active',shift_id:1},shift={id:1,shift_name:'General',start_time:'09:00',end_time:'18:30',grace_minutes:10};
+test('own raw IN and OUT, grace and approved late are separate; another employee never appears',()=>{
+ const raw=[{emp_id:1,punch_time:'2026-11-01 08:55:00',direction:'IN'},{emp_id:1,punch_time:'2026-11-02 09:05:00',direction:'IN'},{emp_id:1,punch_time:'2026-11-03 09:15:00',direction:'IN'},{emp_id:1,punch_time:'2026-11-03 18:30:00',direction:'OUT'},{emp_id:2,punch_time:'2026-11-03 06:00:00',direction:'IN'}],a=employeeAttendance(employee,[{emp_id:1,att_date:'2026-11-03',status:'Present',late_minutes:15}],raw,[shift],[],'2026-11');
+ assert.equal(a.items[0].arrival_label,'Before / on shift time');assert.equal(a.items[1].arrival_label,'Within grace');assert.equal(a.items[2].arrival_label,'After grace');assert.equal(a.items[2].raw_in,'2026-11-03 09:15:00');assert.equal(a.summary.approved_late_minutes,15);assert.equal(a.summary.provisional_late_minutes,15);assert.equal(a.summary.raw_events,4);
+});
+test('held and unknown directions do not invent IN/OUT, grace or lateness',()=>{const a=employeeAttendance(employee,[],[{emp_id:1,punch_time:'2026-11-01 10:00:00',direction:'UNKNOWN'},{emp_id:1,punch_time:'2026-11-01 10:05:00',direction:'IN',import_hold:'Identity review'}],[shift],[],'2026-11');assert.equal(a.items[0].raw_in,null);assert.equal(a.items[0].raw_out,null);assert.equal(a.items[0].arrival_label,'Not calculated');assert.equal(a.summary.provisional_late_minutes,0);assert.equal(a.items[0].held_events,1);});

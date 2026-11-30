@@ -1,0 +1,20 @@
+import fs from 'node:fs/promises';
+import {randomBytes} from 'node:crypto';
+import bcrypt from 'bcryptjs';
+import {pool} from './db.mjs';
+import {read,insert,transact,operationalSchema,stamp} from './store.mjs';
+await operationalSchema();
+const filename=new URL('../var/Local-Review-Logins.md',import.meta.url);
+const users=await read('_registry','users'),actor=users.find(u=>u.role==='Developer'&&u.status==='Active');
+if(!actor)throw new Error('Existing developer identity is required for this local setup.');
+const username='local.review';
+if(users.some(u=>u.username===username)){console.log('Existing local review account retained. See var/Local-Review-Logins.md.');await pool.end();process.exit(0);}
+const password='Aks-'+randomBytes(8).toString('hex')+'!';
+await transact('_registry',actor,async db=>insert(db,'_registry','users',{name:'Local HRMS Review',username,email:null,phone:null,password:await bcrypt.hash(password,12),role:'Developer',workspace_key:null,status:'Active',employee_id:null,must_change_password:0,created_at:stamp(),updated_at:stamp()},actor,'local_review_account_created'));
+await fs.mkdir(new URL('../var/',import.meta.url),{recursive:true});
+await fs.writeFile(filename,'# Local HRMS review access\n\nLocal app: http://127.0.0.1:4016/\n\nUsername: '+username+'\n\nPassword: '+password+'\n\nThis new local-only review account has group access. Existing users and password hashes were not modified. Keep this file private.\n',{flag:'wx'});
+const response=await fetch('http://127.0.0.1:4016/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json','x-hrms-request':'1'},body:JSON.stringify({username,password})});
+if(response.status!==200)throw new Error('New local review login did not verify.');
+const cookie=response.headers.get('set-cookie')?.split(';')[0];
+await fetch('http://127.0.0.1:4016/api/auth/logout',{method:'POST',headers:{cookie,'Content-Type':'application/json','x-hrms-request':'1'},body:'{}'});
+console.log('Verified local.review login. Credentials saved privately; existing accounts unchanged.');await pool.end();

@@ -1,0 +1,4 @@
+PDFKit 0.21.0, official standalone distribution. MIT licence: PDFKIT-LICENSE.txt.
+https://registry.npmjs.org/pdfkit/-/pdfkit-0.21.0.tgz
+Build source and package integrity recorded in development work/pdfkit-build/package-source.json.
+server/pdf-engine.mjs is the minified ESM adaptation with Node require/filename helpers.

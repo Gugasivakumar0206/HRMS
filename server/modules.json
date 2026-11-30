@@ -1,0 +1,658 @@
+{
+    "application_types": {
+        "leave": "Leave",
+        "permission": "Permission",
+        "comp-off": "Comp-off",
+        "od": "OD"
+    },
+    "hr": {
+        "daily-strength": [
+            "Daily Data \u00b7 department strength",
+            "Staff\/worker designation-wise daily on-roll, present, leave, absence percentage and correction history.",
+            [],
+            []
+        ],
+        "profile-changes": [
+            "Employee profile changes",
+            "Review employee self-service changes. Approval updates the profile; rejection preserves existing details.",
+            {
+                "employee_code": "Employee code",
+                "employee_name": "Employee",
+                "change_summary": "Previous and requested details",
+                "reason": "Reason"
+            },
+            [
+                "employee_code",
+                "change_summary",
+                "reason"
+            ]
+        ],
+        "assets": [
+            "Staff asset allocation",
+            "Issue and approve employee assets. Employees acknowledge approved issues in their portal.",
+            {
+                "employee_code": "Employee code",
+                "asset_name": "Asset name",
+                "serial_number": "Serial \/ asset tag",
+                "issue_date": "Issue date",
+                "condition": "Condition at issue",
+                "remarks": "Notes"
+            },
+            [
+                "employee_code",
+                "asset_name",
+                "serial_number",
+                "issue_date",
+                "condition"
+            ]
+        ],
+        "feedback": [
+            "Employee feedback",
+            "Feedback submitted through employee self-service.",
+            {
+                "employee_code": "Employee code",
+                "subject": "Subject",
+                "message": "Feedback"
+            },
+            [
+                "employee_code",
+                "subject",
+                "message"
+            ]
+        ],
+        "onboarding": [
+            "Employee onboarding",
+            "Create a profile in this workspace with independent PF and ESI choices.",
+            {
+                "emp_code": "Employee code (blank: generate Staff S \/ Semi Staff SS \/ Worker W series)",
+                "full_name": "Full name",
+                "machine_id": "Biometric employee ID",
+                "unit_id": "Local site ID",
+                "category": "Category",
+                "designation": "Designation",
+                "doj": "Joining date",
+                "dob": "Date of birth",
+                "phone": "Phone",
+                "cug_no": "Company CUG number",
+                "gender": "Gender",
+                "blood_group": "Blood group",
+                "email": "Email",
+                "permanent_address": "Permanent address",
+                "temporary_address": "Current address",
+                "emer_cnct_name": "Emergency contact",
+                "emer_cnct_no": "Emergency phone",
+                "education": "Education",
+                "contractor_name": "Contractor",
+                "reporting_to_emp_id": "Reporting employee ID",
+                "dept_id": "Department ID",
+                "shift_id": "Shift ID",
+                "wage_type": "Monthly \/ Daily \/ Weekly",
+                "basic_salary": "Basic wage \/ salary",
+                "el_eligible": "EL eligible (default No)",
+                "pf_eligible": "PF applicable",
+                "uan_no": "UAN",
+                "pf_no": "PF number",
+                "esi_eligible": "ESI applicable",
+                "esi_no": "ESI number",
+                "bank_name_custom": "Bank",
+                "account_holder_name": "Account holder",
+                "bank_branch": "Bank branch",
+                "account_no": "Account number",
+                "ifsc_code": "IFSC",
+                "hostel_name": "Hostel",
+                "room_no": "Room",
+                "service_unit": "HO service unit"
+            },
+            [
+                "full_name",
+                "unit_id",
+                "category",
+                "pf_eligible",
+                "esi_eligible"
+            ]
+        ],
+        "requests": [
+            "Leave, permission & comp-off",
+            "Record requests and review decisions. Attendance posting follows confirmed policy.",
+            {
+                "employee_code": "Employee code",
+                "request_type": "Leave \/ Permission \/ OD \/ Comp-off",
+                "start_date": "From date",
+                "end_date": "To date",
+                "from_time": "From time",
+                "to_time": "To time",
+                "reason": "Reason",
+                "reporting_officer": "Reporting officer"
+            },
+            [
+                "employee_code",
+                "request_type",
+                "start_date",
+                "reason"
+            ]
+        ],
+        "ot": [
+            "OT & incentives",
+            "Select a confirmed effective rule. Hours are taken from attendance; the system calculates earnings.",
+            {
+                "employee_code": "Employee code",
+                "work_date": "Work date",
+                "rule_id": "Rule ID",
+                "approved_hours": "Hours requested for approval",
+                "reason": "Reason"
+            },
+            [
+                "employee_code",
+                "work_date",
+                "rule_id",
+                "reason"
+            ]
+        ],
+        "advances": [
+            "Advances & loans",
+            "Track requests, approved amounts and recovery plans.",
+            {
+                "employee_code": "Employee code",
+                "advance_type": "Advance \/ Loan",
+                "amount": "Requested amount",
+                "recovery_amount": "Planned instalment",
+                "start_date": "Recovery start date",
+                "reason": "Reason"
+            },
+            [
+                "employee_code",
+                "amount",
+                "reason"
+            ]
+        ],
+        "salary-revisions": [
+            "Salary revisions",
+            "Record proposed and approved wage revisions with effective dates.",
+            {
+                "employee_code": "Employee code",
+                "previous_wage": "Current wage",
+                "revised_wage": "Proposed wage",
+                "effective_date": "Effective date",
+                "reason": "Reason",
+                "approval_reference": "Approval reference"
+            },
+            [
+                "employee_code",
+                "revised_wage",
+                "effective_date",
+                "reason"
+            ]
+        ],
+        "recruitment": [
+            "Recruitment",
+            "Track manpower requests, candidates, interview stages and joining.",
+            {
+                "candidate_name": "Candidate name",
+                "phone": "Phone",
+                "email": "Email",
+                "department": "Department \/ Section",
+                "category": "Category",
+                "designation": "Designation",
+                "source": "Source \/ Agent",
+                "interview_date": "Interview date",
+                "offered_wage": "Offered wage",
+                "joining_date": "Expected joining date",
+                "stage": "Interview \/ Selected \/ Offer \/ Joined",
+                "remarks": "Remarks"
+            },
+            [
+                "candidate_name",
+                "designation"
+            ]
+        ],
+        "referrals": [
+            "Agents & referrals",
+            "Track staged recruitment payments and retention checks.",
+            {
+                "employee_code": "Recruited employee code",
+                "referrer": "Agent \/ Referrer",
+                "payment_type": "Commission \/ Referral",
+                "amount": "Amount",
+                "milestone": "Payment milestone",
+                "due_date": "Eligibility date",
+                "remarks": "Retention evidence \/ Remarks"
+            },
+            [
+                "employee_code",
+                "referrer",
+                "amount",
+                "milestone"
+            ]
+        ],
+        "welfare": [
+            "Benefits & welfare",
+            "Employee benefits, medical support and welfare event costs.",
+            {
+                "employee_code": "Employee code, if applicable",
+                "benefit": "Benefit \/ Event",
+                "event_date": "Date",
+                "amount": "Amount",
+                "company_share": "Company share",
+                "employee_share": "Employee recovery",
+                "remarks": "Remarks"
+            },
+            [
+                "benefit",
+                "event_date",
+                "amount"
+            ]
+        ],
+        "item-issues": [
+            "Uniforms & PPE",
+            "Record issues, free items and approved recoveries.",
+            {
+                "employee_code": "Employee code",
+                "item": "Item",
+                "size": "Size",
+                "colour": "Colour",
+                "quantity": "Quantity",
+                "issue_date": "Issue date",
+                "amount": "Recovery amount, if applicable",
+                "next_date": "Next eligibility \/ replacement",
+                "remarks": "Remarks"
+            },
+            [
+                "employee_code",
+                "item",
+                "quantity",
+                "issue_date"
+            ]
+        ],
+        "accommodation": [
+            "Hostel & accommodation",
+            "Allocation and company\/employee charges remain separate.",
+            {
+                "employee_code": "Employee code",
+                "property": "Hostel \/ Property",
+                "room": "Room \/ Bed",
+                "start_date": "Check-in",
+                "end_date": "Check-out",
+                "rent": "Rent",
+                "eb_amount": "EB amount",
+                "company_share": "Company share",
+                "employee_share": "Employee share",
+                "remarks": "Remarks"
+            },
+            [
+                "employee_code",
+                "property",
+                "start_date"
+            ]
+        ],
+        "outpass": [
+            "Outpass",
+            "Track exits, expected return and actual return.",
+            {
+                "employee_code": "Employee code",
+                "work_date": "Date",
+                "from_time": "Out time",
+                "to_time": "Expected return",
+                "returned_time": "Actual return",
+                "reason": "Reason"
+            },
+            [
+                "employee_code",
+                "work_date",
+                "from_time",
+                "reason"
+            ]
+        ],
+        "movement": [
+            "Employee movements",
+            "Keep allocation history; HO service assignment does not move its profile.",
+            {
+                "employee_code": "Employee code",
+                "change_type": "Department \/ Section \/ Shift \/ Designation \/ Reporting",
+                "previous_value": "Previous allocation",
+                "new_value": "New allocation",
+                "effective_date": "Effective date",
+                "reason": "Reason"
+            },
+            [
+                "employee_code",
+                "change_type",
+                "new_value",
+                "effective_date"
+            ]
+        ],
+        "exit": [
+            "Employee exits",
+            "Record clearance and final-settlement progress.",
+            {
+                "employee_code": "Employee code",
+                "exit_type": "Resigned \/ Relieved \/ Terminated \/ Retired",
+                "resignation_date": "Resignation date",
+                "last_date": "Last working date",
+                "reason": "Reason",
+                "clearance": "Clearance \/ Asset return",
+                "settlement": "Final settlement status"
+            },
+            [
+                "employee_code",
+                "exit_type",
+                "last_date",
+                "reason"
+            ]
+        ],
+        "incidents": [
+            "Incidents & grievances",
+            "Restricted HR records with actions and closure.",
+            {
+                "employee_code": "Employee code",
+                "incident_type": "Incident \/ Grievance \/ Discipline",
+                "event_date": "Date",
+                "location": "Location",
+                "description": "Description",
+                "action": "Action \/ Treatment",
+                "amount": "Company expense",
+                "remarks": "Follow-up \/ Closure"
+            },
+            [
+                "employee_code",
+                "incident_type",
+                "event_date",
+                "description"
+            ]
+        ],
+        "policies": [
+            "Policies",
+            "Upload policy documents and retain version history.",
+            {
+                "title": "Title",
+                "version": "Version",
+                "effective_date": "Effective date",
+                "category": "Policy category",
+                "remarks": "Summary"
+            },
+            [
+                "title",
+                "version",
+                "effective_date"
+            ]
+        ]
+    },
+    "admin": {
+        "gate-movement": [
+            "Operational Movement",
+            "Record vehicle, employee, visitor and material movements.",
+            [],
+            []
+        ],
+        "daily-vehicle": [
+            "Daily Data \u00b7 vehicle costing & timings",
+            "Travels\/route IN\/OUT times, rent, fuel, passenger counts, late tracking and correction history.",
+            [],
+            []
+        ],
+        "expenses": [
+            "Expenses & settlements",
+            "Book bills separately from payments; track settlement against each expense.",
+            {
+                "expense_head": "Expense head",
+                "department": "Department \/ Section",
+                "vendor": "Vendor",
+                "invoice": "Invoice number",
+                "event_date": "Expense date",
+                "amount": "Bill amount",
+                "budget_reference": "Budget reference",
+                "remarks": "Purpose"
+            },
+            [
+                "expense_head",
+                "event_date",
+                "amount"
+            ]
+        ],
+        "budgets": [
+            "Budgets",
+            "Allocate budgets by period, head and department.",
+            {
+                "expense_head": "Expense head",
+                "department": "Department \/ Section",
+                "start_date": "Period start",
+                "end_date": "Period end",
+                "amount": "Allocated budget",
+                "remarks": "Remarks"
+            },
+            [
+                "expense_head",
+                "start_date",
+                "end_date",
+                "amount"
+            ]
+        ],
+        "vehicles": [
+            "Vehicles & transport",
+            "Separate owned, rented and employee-used arrangements.",
+            {
+                "vehicle_number": "Registration number",
+                "ownership": "Owned \/ Rented \/ Employee",
+                "vendor": "Vendor",
+                "driver": "Driver",
+                "route": "Route",
+                "fuel_type": "Fuel type",
+                "insurance_date": "Insurance expiry",
+                "permit_date": "Permit expiry",
+                "remarks": "Rental \/ Service responsibility"
+            },
+            [
+                "vehicle_number",
+                "ownership"
+            ]
+        ],
+        "fuel": [
+            "Petrol \/ diesel purchases & issues",
+            "Record quantity, vehicle and usage readings.",
+            {
+                "vehicle_number": "Vehicle \/ Equipment",
+                "movement": "Purchase \/ Issue",
+                "event_date": "Date",
+                "quantity": "Litres",
+                "meter": "KM \/ Hour reading",
+                "amount": "Cost",
+                "vendor": "Vendor",
+                "remarks": "Purpose"
+            },
+            [
+                "movement",
+                "event_date",
+                "quantity"
+            ]
+        ],
+        "maintenance": [
+            "Maintenance & AMCs",
+            "Vehicle, building, civil, electrical, machine, RO and lift services.",
+            {
+                "asset": "Asset \/ Location",
+                "maintenance_type": "Breakdown \/ Preventive \/ AMC",
+                "vendor": "Vendor",
+                "event_date": "Service date",
+                "next_date": "Next service \/ AMC renewal",
+                "amount": "Cost",
+                "remarks": "Work \/ Completion details"
+            },
+            [
+                "asset",
+                "maintenance_type",
+                "event_date"
+            ]
+        ],
+        "stock": [
+            "Pantry essentials, stationery & stock",
+            "Receipts and issues calculate available stock; expiry dates support medical items.",
+            {
+                "item": "Item",
+                "location": "Stock location",
+                "movement": "Receipt \/ Issue",
+                "quantity": "Quantity",
+                "uom": "Unit of measure",
+                "event_date": "Date",
+                "expiry_date": "Expiry date",
+                "amount": "Cost",
+                "recipient": "Issued to",
+                "remarks": "Purpose"
+            },
+            [
+                "item",
+                "location",
+                "movement",
+                "quantity",
+                "uom",
+                "event_date"
+            ]
+        ],
+        "purchase-requests": [
+            "Purchases & requests",
+            "Stationery, pantry, PPE and emergency requirements.",
+            {
+                "item": "Item \/ Requirement",
+                "quantity": "Quantity",
+                "department": "Department \/ Section",
+                "requester": "Requested by",
+                "required_date": "Required date",
+                "emergency": "Emergency purchase",
+                "amount": "Estimated amount",
+                "remarks": "Purpose \/ Ratification"
+            },
+            [
+                "item",
+                "requester",
+                "required_date"
+            ]
+        ],
+        "travel": [
+            "Travel tickets, bookings & settlement",
+            "Travel tickets are separate from software support tickets.",
+            {
+                "traveller": "Traveller",
+                "booked_by": "Booked by",
+                "mode": "Transport mode",
+                "origin": "From",
+                "destination": "To",
+                "event_date": "Travel date",
+                "invoice": "Invoice number",
+                "amount": "Amount",
+                "remarks": "Purpose"
+            },
+            [
+                "traveller",
+                "mode",
+                "origin",
+                "destination",
+                "event_date",
+                "amount"
+            ]
+        ],
+        "courier": [
+            "Courier bills & settlement",
+            "Track courier invoices and payment balance.",
+            {
+                "vendor": "Courier vendor",
+                "invoice": "Bill number",
+                "event_date": "Bill date",
+                "origin": "From",
+                "destination": "To",
+                "amount": "Bill amount",
+                "remarks": "Consignment \/ Purpose"
+            },
+            [
+                "vendor",
+                "invoice",
+                "event_date",
+                "amount"
+            ]
+        ],
+        "eb": [
+            "EB payments",
+            "Record payments against service numbers maintained in masters.",
+            {
+                "eb_number": "EB service number",
+                "event_date": "Payment date",
+                "amount": "Amount paid",
+                "reference": "Payment reference",
+                "remarks": "Billing period"
+            },
+            [
+                "eb_number",
+                "event_date",
+                "amount"
+            ]
+        ],
+        "petty-cash": [
+            "Petty cash",
+            "Cash receipts and expense movements retain voucher history.",
+            {
+                "movement": "Receipt \/ Expense",
+                "event_date": "Date",
+                "amount": "Amount",
+                "expense_head": "Expense head",
+                "reference": "Voucher number",
+                "remarks": "Purpose"
+            },
+            [
+                "movement",
+                "event_date",
+                "amount",
+                "reference"
+            ]
+        ],
+        "hospitality": [
+            "Visitors & hospitality",
+            "Buyer, auditor and inspector expenses separate from employee meals.",
+            {
+                "visitor": "Visitor \/ Organisation",
+                "event_date": "Date",
+                "headcount": "Headcount",
+                "vendor": "Vendor",
+                "amount": "Amount",
+                "remarks": "Purpose \/ Food"
+            },
+            [
+                "visitor",
+                "event_date",
+                "amount"
+            ]
+        ],
+        "safety": [
+            "Safety equipment & training",
+            "Track equipment service and training schedules.",
+            {
+                "asset": "Equipment \/ Activity",
+                "location": "Location",
+                "event_date": "Inspection \/ Training date",
+                "next_date": "Next due date",
+                "vendor": "Agency",
+                "amount": "Cost",
+                "remarks": "Participants \/ Findings"
+            },
+            [
+                "asset",
+                "event_date"
+            ]
+        ],
+        "edp": [
+            "IT bills & settlements",
+            "Hardware, software and IT support expenses.",
+            {
+                "expense_head": "Hardware \/ Software \/ Support",
+                "asset": "Asset \/ Licence",
+                "vendor": "Vendor",
+                "invoice": "Invoice number",
+                "event_date": "Date",
+                "next_date": "Renewal date",
+                "amount": "Amount",
+                "remarks": "Purpose"
+            },
+            [
+                "expense_head",
+                "event_date",
+                "amount"
+            ]
+        ]
+    }
+}

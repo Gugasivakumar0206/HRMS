@@ -1,0 +1,13 @@
+import {payrollRows} from './rules.mjs';
+import {employeeBasis} from './payroll-calendar.mjs';
+import {inService} from './workforce-tools.mjs';
+const paid=new Set(['Present','Late','OD','CL','SL','EL','Comp-off','Week Off','Weekly Off','Holiday']);
+export function calculateTrial({people,rates,attendance,preview,calendar,month,cutoff}){
+ const items=[];for(const p of people.filter(p=>['Active','Rejoined'].includes(p.status))){const rate=rates.filter(r=>r.month===month&&Number(r.employee_id)===Number(p.id)).sort((a,b)=>Number(b.id)-Number(a.id))[0],final=new Map(),pending=new Map();let conflict=false;
+ for(const a of attendance.filter(a=>Number(a.emp_id)===Number(p.id)&&a.att_date>=month+'-01'&&a.att_date<=cutoff&&inService(p,a.att_date))){if(final.has(a.att_date))conflict=true;final.set(a.att_date,a.status==='Half Day'?0.5:paid.has(a.status)?1:0);}
+ for(const a of preview.rows.filter(a=>Number(a.employee_id)===Number(p.id)&&a.date>=month+'-01'&&a.date<=cutoff&&a.result==='Calculated'&&a.clock_in&&a.clock_out&&inService(p,a.date))){if(final.has(a.date))continue;if(pending.has(a.date))conflict=true;pending.set(a.date,1);}
+ const approved_days=[...final.values()].reduce((a,b)=>a+b,0),pending_days=[...pending.values()].reduce((a,b)=>a+b,0),units=approved_days+pending_days,basis=employeeBasis(p,calendar,month);let hold=!rate?'Confirmed salary/rate missing':!basis.working_days?'Working-days master missing':conflict?'Duplicate employee/day records require review':!units?'No approved attendance or complete punch pairs':'';let earned_preview=null;
+ if(!hold){try{earned_preview=payrollRows([p],{month,working_days:basis.working_days,confirmed:true,rows:[{employee_id:p.id,gross:rate.rate,wage_basis:rate.wage_basis,working_days:basis.working_days,paid_days:units}]}).rows[0].earned;}catch(e){hold=e.message;}}
+ items.push({id:p.id,employee_code:p.emp_code,name:p.full_name,category:p.category,rate:rate?.rate??null,wage_basis:rate?.wage_basis||null,period_days:basis.working_days,approved_days,pending_days,earned_preview,net_pay:null,hold,review:hold||'Provisional earnings only; attendance approval and current deductions pending'});}
+ return {month,cutoff,items,summary:{profiles:items.length,calculated_profiles:items.filter(r=>r.earned_preview!==null).length,held_profiles:items.filter(r=>r.hold).length,approved_days:items.reduce((a,r)=>a+r.approved_days,0),pending_days:items.reduce((a,r)=>a+r.pending_days,0),projected_earned:Math.round(items.reduce((a,r)=>a+(r.earned_preview||0),0)*100)/100},notice:'Trial projection only. Pending attendance is explicitly included for review; no attendance/payroll is posted. Net pay, current deductions, OT and bank export are withheld until separately verified and approved.'};
+}

@@ -1,0 +1,16 @@
+import JSZip from './vendor-xlsx-zip.mjs';
+import sax from './vendor-xlsx-sax.mjs';
+import {problem} from './store.mjs';
+function xml(text){if(/<!DOCTYPE|<!ENTITY/i.test(text))problem(422,'External XML declarations are not allowed.');const root={tag:'root',children:[],text:''},stack=[root],p=sax.parser(true,{trim:false});let nodes=0;p.onopentag=n=>{if(stack.length>80||++nodes>250000)problem(422,'Workbook XML is too complex.');const v={tag:n.name.split(':').at(-1),attrs:n.attributes,children:[],text:''};stack.at(-1).children.push(v);stack.push(v);};p.ontext=t=>stack.at(-1).text+=t;p.oncdata=p.ontext;p.onclosetag=()=>stack.pop();try{p.write(text).close();}catch(e){problem(422,e.status===422?e.message:'Workbook XML is invalid.');}return root;}
+const all=(n,tag)=>n.children.flatMap(c=>[...(c.tag===tag?[c]:[]),...all(c,tag)]),text=n=>n.text+n.children.map(text).join('');
+export async function readHOXlsx(buffer){
+ if(buffer.length>5*1024*1024||buffer.readUInt32LE(0)!==0x04034b50)problem(422,'Upload an XLSX file up to 5 MB.');
+ // Bound ZIP entries before decompression, including Excel files with a high compression ratio.
+ let total=0,count=0;for(let i=0;i+46<=buffer.length;i++){if(buffer.readUInt32LE(i)!==0x02014b50)continue;const flags=buffer.readUInt16LE(i+8),size=buffer.readUInt32LE(i+24);if(flags&1)problem(422,'Password-protected workbooks are not supported.');total+=size;count++;i+=45+buffer.readUInt16LE(i+28)+buffer.readUInt16LE(i+30)+buffer.readUInt16LE(i+32);}
+ if(!count||count>500||total>25*1024*1024)problem(422,'Workbook expanded size is too large.');
+ let zip;try{zip=await JSZip.loadAsync(buffer,{checkCRC32:true});}catch{problem(422,'Workbook ZIP is invalid.');}
+ const load=async path=>{const file=zip.file(path);if(!file)problem(422,'Workbook is missing '+path);return xml(await file.async('string'));};
+ const workbook=await load('xl/workbook.xml');if(all(workbook,'workbookPr').some(p=>['1','true'].includes(p.attrs.date1904)))problem(422,'Use a workbook with the standard 1900 date system.');const rels=all(await load('xl/_rels/workbook.xml.rels'),'Relationship'),shared=zip.file('xl/sharedStrings.xml')?all(await load('xl/sharedStrings.xml'),'si').map(text):[],result={};
+ for(const sheet of all(workbook,'sheet')){if(!['HO Payroll Unit','HO Salary','Split Master','HO Payroll Inputs'].includes(sheet.attrs.name))continue;const rel=rels.find(r=>r.attrs.Id===sheet.attrs['r:id']);if(!rel||rel.attrs.TargetMode==='External')problem(422,'Invalid worksheet relationship.');const path=rel.attrs.Target.startsWith('/')?rel.attrs.Target.slice(1):'xl/'+rel.attrs.Target;if(path.includes('..'))problem(422,'Invalid worksheet path.');const rows=[];for(const row of all(await load(path),'row')){const cells={};for(const c of row.children.filter(c=>c.tag==='c')){const key=String(c.attrs.r||'').replace(/\d/g,''),value=c.children.find(v=>v.tag==='v');cells[key]={value:c.attrs.t==='s'?shared[Number(value?.text)]:c.attrs.t==='inlineStr'?text(c.children.find(v=>v.tag==='is')||{text:'',children:[]}):value?.text??'',formula:c.children.some(v=>v.tag==='f')};}rows.push({row:Number(row.attrs.r),cells});}result[sheet.attrs.name]=rows;}
+ if(Object.keys(result).length!==4)problem(422,'Use the HO workbook with all four original sheet names.');return result;
+}

@@ -1,0 +1,20 @@
+from pathlib import Path
+root=Path(__file__).resolve().parent.parent
+def change(file,old,new):
+ p=root/file;s=p.read_text(encoding='utf-8');assert old in s,(file,old[:80]);p.write_text(s.replace(old,new),encoding='utf-8')
+change('server/workflows.mjs',"superFlow,applyWorkforce,bmiValue", "superFlow,applyWorkforce,bmiValue,checkManpowerSlot,bmiNotification")
+change('server/workflows.mjs',"const person=await insert(this.db,this.scope,'employees',{...values,status:'Active'", "await checkManpowerSlot(this,values);const person=await insert(this.db,this.scope,'employees',{...values,status:'Active'")
+change('server/workflows.mjs',"payload.employee_id=person.id;if(payload.upload_ids", "payload.employee_id=person.id;await bmiNotification(this,person,payload.application||{},record.created_by);if(payload.upload_ids")
+change('server/workflows.mjs',"this.checkVersion(person,payload.version);await this.referenceTargets(payload.changes,person.id);", "this.checkVersion(person,payload.version);await this.referenceTargets(payload.changes,person.id);const updated={...person,...payload.changes};if(onRoll(updated))await checkManpowerSlot(this,updated,{excludeId:person.id});if(payload.application)await bmiNotification(this,updated,payload.application,record.created_by);")
+change('server/workforce-tools.mjs',"const first=module==='manpower-request'?", "const first=(module==='manpower-request'||payload.self_request)?")
+change('server/workforce-tools.mjs',"reason:String(input.reason).trim().slice(0,1000),employee_version:", "reason:String(input.reason).trim().slice(0,1000),self_request:input.self_request===true,employee_version:")
+change('server/workforce-tools.mjs',"await w.referenceTargets(values);const code=", "await w.referenceTargets(values);await checkManpowerSlot(w,{...values,on_roll:'1'});const code=")
+change('server/workforce-tools.mjs',"p.new_employee_id=person.id;p.new_employee_code=person.emp_code;const application=await w.employeeApplication(employee.id);", "p.new_employee_id=person.id;p.new_employee_code=person.emp_code;for(const u of await w.all('users','_registry'))if(u.role==='Employee'&&u.workspace_key===w.scope&&Number(u.employee_id)===Number(employee.id))await write(w.db,'_registry','users',{...u,employee_id:person.id},w.actor,'rejoin_employee_login_relinked');const application=await w.employeeApplication(employee.id);")
+change('server/workforce-tools.mjs',"const person=await insert(db,p.destination_scope,'employees'", "await checkManpowerSlot(w,{...values,dept_id:p.dept_id,on_roll:'1'},{scope:p.destination_scope});const person=await insert(db,p.destination_scope,'employees'")
+change('server/workforce-tools.mjs',"p.new_employee_id=person.id;p.new_employee_code=person.emp_code;const application=await w.employeeApplication(old.id);", "p.new_employee_id=person.id;p.new_employee_code=person.emp_code;for(const u of await w.all('users','_registry'))if(u.role==='Employee'&&u.workspace_key===w.scope&&Number(u.employee_id)===Number(old.id))await write(db,'_registry','users',{...u,workspace_key:p.destination_scope,employee_id:person.id},w.actor,'transfer_employee_login_relinked');const application=await w.employeeApplication(old.id);")
+change('server/management-overview.mjs',"import {read,version,problem}", "import {onRoll} from './workforce-tools.mjs';\nimport {read,version,problem}")
+change('server/management-overview.mjs',"people.filter(p=>['Active','Rejoined'].includes(p.status))", "people.filter(onRoll)")
+change('src/main.jsx',"['employees','punched','present','absent','od','unprocessed']", "['total','on_roll','punched','present','absent','od','unprocessed']")
+change('src/main.jsx',"key==='od'?'OD':", "key==='od'?'OD':key==='on_roll'?'On roll':")
+change('src/workforce-ui.jsx',"mode!=='service'||action==='Rejoin'?mode!=='service'||p.status==='Left':['Active','Rejoined'].includes(p.status)", "mode==='service'?action==='Rejoin'?p.status==='Left':['Active','Rejoined'].includes(p.status):['Active','Rejoined'].includes(p.status)")
+print('Capacity enforcement, BMI review notifications and login service links connected')

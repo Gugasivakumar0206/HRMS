@@ -1,0 +1,4 @@
+* text=auto
+*.enc.part* -text
+*.png -text
+*.ttf -text
