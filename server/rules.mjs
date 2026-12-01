@@ -1,3 +1,4 @@
+import {overtimePay} from './payroll-ot.mjs';
 import {validDay,validMonth} from './validation.mjs';
 import {problem} from './store.mjs';
 import {deductionLines} from './payroll-deductions.mjs';
@@ -58,15 +59,16 @@ export function payrollRows(people,input){
   if(!person||seen.has(person.id))problem(422,'Choose each active employee once.');seen.add(person.id);
   for(const field of ['gross','paid_days'])required(row[field],field.replace('_',' '));
   const basis=row.wage_basis||'Monthly',rowWorking=Number(row.working_days??working),calendarDays=new Date(Number(input.month.slice(0,4)),Number(input.month.slice(5)),0).getDate();if(!['Monthly','Daily'].includes(basis)||!Number.isFinite(rowWorking)||rowWorking<1||rowWorking>31)problem(422,'Verify the employee wage basis and period days.');
-  const breakdown=deductionLines(row.deduction_lines),gross=Number(row.gross),paid=Number(row.paid_days),extra=Number(row.extra||0),deductions=breakdown?.lines.length?breakdown.total:Number(row.deductions||0);
+  const ot=overtimePay(row),otherExtra=Number(row.extra||0),breakdown=deductionLines(row.deduction_lines),gross=Number(row.gross),paid=Number(row.paid_days),extra=Math.round((otherExtra+ot.ot_amount)*100)/100,deductions=breakdown?.lines.length?breakdown.total:Number(row.deductions||0);
   if(breakdown?.lines.length&&row.deductions!==undefined&&Math.round(Number(row.deductions)*100)!==Math.round(breakdown.total*100))problem(422,'Deduction total does not match the itemized lines.');
+  if(!Number.isFinite(otherExtra)||otherExtra<0||!/^\d+(\.\d{1,2})?$/.test(String(otherExtra)))problem(422,'Other extra pay must be a non-negative amount with up to two decimals.');
   if(![gross,paid,extra,deductions].every(Number.isFinite)||[gross,paid,extra,deductions].some(n=>n<0)||gross>10000000||extra>10000000||deductions>10000000||paid>(basis==='Daily'?calendarDays:rowWorking))problem(422,'Check gross, payable days, extra pay and deductions.');
   if([gross,extra,deductions].some(n=>!/^\d+(\.\d{1,2})?$/.test(String(n))))problem(422,'Money amounts support up to two decimal places.');
   if([working,rowWorking,paid].some(n=>!/^\d+(\.\d{1,4})?$/.test(String(n))))problem(422,'Days support up to four decimal places.');
   const grossCents=Math.round(gross*100),denominator=BigInt(Math.round((basis==='Daily'?1:rowWorking)*10000)),numerator=BigInt(grossCents)*BigInt(Math.round(paid*10000));
   const earnedCents=Number((numerator*2n+denominator)/(denominator*2n)),netCents=earnedCents+Math.round(extra*100)-Math.round(deductions*100);
   if(netCents<0)problem(422,'Deductions exceed earnings.');
-  return {employee_id:person.id,employee_code:person.emp_code,name:person.full_name,monthly_gross:grossCents/100,wage_basis:basis,working_days:rowWorking,paid_days:paid,earned:earnedCents/100,extra,deductions,...(breakdown?{deduction_lines:breakdown.lines}:{}),net:Math.floor(netCents/100),notes:String(row.notes||'').slice(0,1000)};
+  return {employee_id:person.id,employee_code:person.emp_code,name:person.full_name,monthly_gross:grossCents/100,wage_basis:basis,working_days:rowWorking,paid_days:paid,earned:earnedCents/100,extra,other_extra:otherExtra,...ot,deductions,...(breakdown?{deduction_lines:breakdown.lines}:{}),net:Math.floor(netCents/100),notes:String(row.notes||'').slice(0,1000)};
  });
  return {month:input.month,working_days:working,rows:result,net_total:result.reduce((s,r)=>s+r.net,0)};
 }

@@ -1,7 +1,17 @@
 param(
- [string]$NodePath = 'C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\dependencies\node\bin\node.exe'
+ [string]$NodePath = ''
 )
 $ErrorActionPreference = 'Stop'
+if (!$NodePath) {
+ $availableNode = Get-Command node.exe -ErrorAction SilentlyContinue
+ if ($availableNode) { $NodePath = $availableNode.Source }
+ else {
+  $bundledNode = Get-ChildItem -Path 'C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.*\dependencies\node\bin\node.exe' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  if (!$bundledNode) { throw 'Node.js is missing. Install Node.js 24 or supply -NodePath with its executable path.' }
+  $NodePath = $bundledNode.FullName
+ }
+}
+if (!(Test-Path -LiteralPath $NodePath)) { throw 'The selected Node.js executable does not exist.' }
 $projectPath = $PSScriptRoot
 $mysqlPath = 'D:\Akshara-HRMS-Local\mysql-8.4.13-winx64\bin\mysqld.exe'
 $logPath = Join-Path $projectPath 'var'
