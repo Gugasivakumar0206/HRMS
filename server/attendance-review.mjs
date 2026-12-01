@@ -14,6 +14,6 @@ export function punchReview(punches,{date,shift,now=Date.now()}={}){
 }
 export function matchesAttendanceCell(cell,punch='all',application='all'){
  if(['Outside service','Profile verification'].includes(cell.status))return punch==='all'&&application==='all';
- const p=punch==='all'||punch==='missing'&&cell.missing_punch||punch==='single'&&cell.single_punch||punch==='none'&&cell.no_punch||punch==='complete'&&cell.complete_pair||punch==='direction'&&cell.direction_review||punch==='held'&&cell.held_count>0;
+ const p=punch==='all'||punch==='missing'&&cell.missing_punch||punch==='single'&&cell.single_punch||punch==='none'&&cell.no_punch||punch==='complete'&&cell.complete_pair||punch==='direction'&&cell.direction_review||punch==='held'&&cell.held_count>0||punch==='early-in'&&cell.early_in||punch==='early-out'&&cell.early_out||punch==='late-in'&&cell.late_in;
  const a=application==='all'||application==='applied'&&cell.applications.length>0||application==='not-applied'&&!cell.applications.length||['Pending','Approved','Rejected'].includes(application)&&cell.applications.some(r=>r.status===application);return !!(p&&a);
 }

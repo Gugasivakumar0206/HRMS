@@ -60,7 +60,7 @@ function paged(items,req){
 const assm=JSON.parse(await fs.readFile(new URL('../migration/assm-october-sources.json',import.meta.url),'utf8'));
 const modules=JSON.parse(await fs.readFile(new URL('./modules.json',import.meta.url),'utf8'));
 const attempts=new Map();
-app.get('/api/health',async(req,res)=>{await pool.query('SELECT 1');res.json({status:'ok',database:'MySQL',build:'hrms-ho-payroll-20261201',today:today()});});
+app.get('/api/health',async(req,res)=>{await pool.query('SELECT 1');res.json({status:'ok',database:'MySQL',build:'hrms-attendance-exports-20261201',today:today()});});
 app.post('/api/auth/login',async(req,res)=>{
  const username=String(req.body.username||'').trim().toLowerCase(),password=String(req.body.password||'');
  const portal=req.body.portal;if(portal!==undefined&&!['employee','admin'].includes(portal))fail(422,'Choose a valid sign-in portal.');
