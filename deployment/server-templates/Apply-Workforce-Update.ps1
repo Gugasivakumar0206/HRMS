@@ -1,4 +1,4 @@
-param([string]$ServerRoot='D:\Akshara-HRMS-Full-Server-20261123',[switch]$CheckOnly)
+param([string]$ServerRoot='D:\Akshara-HRMS-Full-Server-20261123',[switch]$CheckOnly,[string]$PreviousPackage='')
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath($ServerRoot).TrimEnd('\')
 $package=$PSScriptRoot
@@ -8,12 +8,25 @@ function Checked-Path([string]$base,[string]$relative){
  if($relative -notmatch '^(Enable-HO-Direct\.ps1|app/(server/[^/]+\.(mjs|json)|src/[^/]+\.(jsx|js|css)|public/akshara-logo\.png|collector/(vendor/)?[A-Za-z0-9_./-]+\.(py|mjs|ps1|sql|md|txt)|dist/.+|(WORKFORCE-BONUS-GUIDE|HO-ASSM-TRIAL-20261123)\.md))$' -or $relative.Contains('..') -or $relative.Contains('\') -or $relative.Contains(':')){throw 'Unexpected update path.'}
  $value=[IO.Path]::GetFullPath((Join-Path $base $relative));if(!$value.StartsWith($base.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Update path escapes root.'};return $value
 }
+$verifiedPrevious=@{}
+if($PreviousPackage){
+ $priorRoot=[IO.Path]::GetFullPath($PreviousPackage).TrimEnd('\')
+ $prior=Get-Content -LiteralPath (Join-Path $priorRoot 'UPDATE-MANIFEST.json') -Raw | ConvertFrom-Json
+ if(!@($prior.files).Count){throw 'Previous release manifest has no files. Nothing changed.'}
+ foreach($entry in $prior.files){
+  if($verifiedPrevious.ContainsKey($entry.file)){throw 'Duplicate previous release path. Nothing changed.'}
+  $priorSource=Checked-Path $priorRoot $entry.file
+  if($entry.sha256 -notmatch '^[a-fA-F0-9]{64}$' -or !(Test-Path -LiteralPath $priorSource) -or (Get-FileHash -LiteralPath $priorSource -Algorithm SHA256).Hash -ne $entry.sha256){throw ('Previous release integrity failed. Nothing changed: '+$entry.file)}
+  $verifiedPrevious[$entry.file]=([string]$entry.sha256).ToLowerInvariant()
+ }
+ Write-Output ('Verified previous release: '+$verifiedPrevious.Count+' code files. Only matching file hashes are accepted.')
+}
 $seen=@{}
 foreach($item in $manifest.files){
  if($seen.ContainsKey($item.file)){throw 'Duplicate update path.'};$seen[$item.file]=$true
  $source=Checked-Path $package $item.file;$target=Checked-Path $root $item.file
  if(!(Test-Path -LiteralPath $source) -or (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -ne $item.sha256){throw ('Update integrity failed: '+$item.file)}
- if(Test-Path -LiteralPath $target){$hash=(Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash;if($hash -ne $item.sha256 -and $hash -ne $item.previous_sha256 -and @($item.accepted_previous_sha256) -notcontains $hash.ToLowerInvariant()){throw ('Installed code differs from this release. No files changed: '+$item.file)}}
+ if(Test-Path -LiteralPath $target){$hash=(Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash;if($hash -ne $item.sha256 -and $hash -ne $item.previous_sha256 -and @($item.accepted_previous_sha256) -notcontains $hash.ToLowerInvariant() -and $verifiedPrevious[$item.file] -ne $hash.ToLowerInvariant()){throw ('Installed code differs from this release. No files changed: '+$item.file)}}
  elseif($item.previous_sha256){throw ('Installed code is missing. No files changed: '+$item.file)}
 }
 Write-Output ('Verified '+$manifest.files.Count+' code files. Database, uploads, credentials and collector settings/state are excluded.')
