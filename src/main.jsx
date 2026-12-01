@@ -306,8 +306,8 @@ function Shell({user,onLogout}){
  else if(page==='admin-report')content=<AdminTracking key={workspace} workspace={workspace}/>;
 
  else if(page==='punch-mapping-review')content=<PunchMappingReview key={workspace} workspace={workspace} user={user} onPage={choose}/>;
- else if(page==='ho-payroll-workbook')content=<HOPayrollWorkbook key={workspace} workspace={workspace}/>;
- else if(page==='payroll-run')content=<><PayrollPreparation key={'prep'+workspace} workspace={workspace}/><PayrollRun key={workspace} workspace={workspace}/></>;
+ else if(page==='ho-payroll-workbook')content=<HOPayrollWorkbook key={workspace} workspace={workspace} onPage={choose}/>;
+ else if(page==='payroll-run')content=<><PayrollPreparation key={'prep'+workspace} workspace={workspace}/><PayrollRun key={workspace+String(filters.month||'')} workspace={workspace} initialMonth={filters.month}/></>;
 
  else if(page==='asset-management')content=<AssetManagement key={workspace} workspace={workspace}/>;
 
